@@ -70,21 +70,37 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
     margin-left: 0 !important;
   }
 
-  table-of-contents nav::-webkit-scrollbar {
-    width: 2px;
+  table-of-contents nav {
+    /* 0.7 keeps the thumb above 3:1 contrast on the zinc-800 panel */
+    --scrollbar-thumb: rgba(var(--primary), 0.7);
+    --scrollbar-track: transparent;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
-  table-of-contents nav::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  /* Fallback for browsers without scrollbar-color (Safari before 26.2) */
+  @supports not (scrollbar-color: auto) {
+    table-of-contents nav {
+      scrollbar-width: auto;
+    }
 
-  table-of-contents nav::-webkit-scrollbar-thumb {
-    background: rgba(var(--primary), 0.3);
-    border-radius: 1px;
-  }
+    table-of-contents nav::-webkit-scrollbar {
+      width: 2px;
+    }
 
-  table-of-contents nav::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--primary), 0.5);
+    table-of-contents nav::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    table-of-contents nav::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 1px;
+    }
+
+    table-of-contents nav::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--primary));
+    }
   }
 
   table-of-contents a {
