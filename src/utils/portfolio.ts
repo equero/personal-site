@@ -54,8 +54,8 @@ export async function getAllProjects(sorted = true, sortByFeatured = false): Pro
  * @returns One point per changelog entry in release order, or an empty array when there is no changelog
  */
 export function getChangelogActivity(project: Project): ActivityPoint[] {
-  return [...(project.changelog ?? [])]
-    .sort(
+  return (project.changelog ?? [])
+    .toSorted(
       (a, b) =>
         new Date(a.date).getTime() - new Date(b.date).getTime() ||
         a.version.localeCompare(b.version, undefined, { numeric: true }),

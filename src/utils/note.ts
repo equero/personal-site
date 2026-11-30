@@ -48,30 +48,15 @@ export async function getLatestNote(): Promise<Note | null> {
  * Returns notes grouped by publish year, with years and notes within each year
  * sorted newest first.
  *
- * Runs in three passes: group by year (reduce) → sort within each group → sort years descending.
+ * Notes are sorted first; groupBy keeps that order inside each year. Then the years are sorted.
  */
 export async function getNotesGroupedByYear(): Promise<GroupedNotesByYear> {
-  const notes: Note[] = await getAllNotes(false);
+  const notes: Note[] = await getAllNotes(true);
 
-  const groupedNotes: Record<number, Note[]> = notes.reduce(
-    (acc: Record<number, Note[]>, note: Note) => {
-      const year: number = new Date(note.publishDate).getFullYear();
-      if (!acc[year]) {
-        acc[year] = [];
-      }
-      acc[year].push(note);
-      return acc;
-    },
-    {} as Record<number, Note[]>,
-  );
+  const groupedNotes = Object.groupBy(notes, (note) => new Date(note.publishDate).getFullYear());
 
-  for (const yearNotes of Object.values(groupedNotes)) {
-    yearNotes.sort(
-      (a: Note, b: Note) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime(),
-    );
-  }
-
-  return Object.entries(groupedNotes).sort(
-    (a: [string, Note[]], b: [string, Note[]]) => Number(b[0]) - Number(a[0]),
+  // Every key groupBy creates holds at least one note, so no group is undefined.
+  return (Object.entries(groupedNotes) as [string, Note[]][]).sort(
+    (a, b) => Number(b[0]) - Number(a[0]),
   );
 }

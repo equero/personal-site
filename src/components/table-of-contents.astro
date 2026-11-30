@@ -13,7 +13,8 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
         <summary class="cursor-pointer text-xs font-medium text-gray-400 hover:text-gray-200 transition-colors duration-200 mb-3 list-none [&::-webkit-details-marker]:hidden">
           <span class="flex items-center">
             <svg
-              class="w-3 h-3 mr-1.5 transition-transform duration-200"
+              class="w-3 h-3 mr-1.5"
+              aria-hidden="true"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -61,30 +62,42 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
 }
 
 <style>
-  table-of-contents[open] summary svg {
-    transform: rotate(90deg);
-  }
-
   table-of-contents .toc-list {
     padding-left: 0 !important;
     margin-left: 0 !important;
   }
 
-  table-of-contents nav::-webkit-scrollbar {
-    width: 2px;
+  table-of-contents nav {
+    /* 0.7 keeps the thumb above 3:1 contrast on the zinc-800 panel */
+    --scrollbar-thumb: rgba(var(--primary), 0.7);
+    --scrollbar-track: transparent;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
-  table-of-contents nav::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  /* Fallback for browsers without scrollbar-color (Safari before 26.2) */
+  @supports not (scrollbar-color: auto) {
+    table-of-contents nav {
+      scrollbar-width: auto;
+    }
 
-  table-of-contents nav::-webkit-scrollbar-thumb {
-    background: rgba(var(--primary), 0.3);
-    border-radius: 1px;
-  }
+    table-of-contents nav::-webkit-scrollbar {
+      width: 2px;
+    }
 
-  table-of-contents nav::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--primary), 0.5);
+    table-of-contents nav::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    table-of-contents nav::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 1px;
+    }
+
+    table-of-contents nav::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--primary));
+    }
   }
 
   table-of-contents a {
