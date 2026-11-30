@@ -6,7 +6,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
-    "lib": ["es2022"],
+    "lib": ["es2024"],
     "paths": {
       "@/*": ["src/*"]
     }

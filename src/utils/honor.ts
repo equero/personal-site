@@ -21,15 +21,13 @@ export async function getAllHonors(sorted = false): Promise<Honor[]> {
 export async function getAllHonorsGroupByCategory(
   sorted = false,
 ): Promise<Record<string, Honor[]>> {
+  // Group before sorting: categories keep the order they first appear in the collection.
   const honors = await getAllHonors(false);
-  const groupedHonors: Record<string, Honor[]> = {};
-
-  for (const honor of honors) {
-    if (!groupedHonors[honor.category]) {
-      groupedHonors[honor.category] = [];
-    }
-    groupedHonors[honor.category].push(honor);
-  }
+  // Every key groupBy creates holds at least one honor, so no group is undefined.
+  const groupedHonors = Object.groupBy(honors, (honor) => honor.category) as Record<
+    string,
+    Honor[]
+  >;
 
   if (sorted) {
     for (const category of Object.values(groupedHonors)) {
