@@ -11,8 +11,15 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: true
 order: 1
-version: "1.8.2"
+version: "1.8.3"
 changelog:
+  - version: "1.8.3"
+    date: "2026-11-30T00:00:00.000Z"
+    changes:
+      - "Table of contents scrollbar now uses the standard scrollbar-color, with better contrast"
+      - "Filter inputs have an accessible label and a visible focus ring, also in the search dialog"
+      - "Page layout and changelog dialogs use dynamic viewport units, so mobile address bars no longer cut them off"
+      - "Internal utilities moved to modern array methods (toSorted and Object.groupBy)"
   - version: "1.8.2"
     date: "2026-11-25T00:00:00.000Z"
     changes:
