@@ -13,7 +13,8 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
         <summary class="cursor-pointer text-xs font-medium text-gray-400 hover:text-gray-200 transition-colors duration-200 mb-3 list-none [&::-webkit-details-marker]:hidden">
           <span class="flex items-center">
             <svg
-              class="w-3 h-3 mr-1.5 transition-transform duration-200"
+              class="w-3 h-3 mr-1.5"
+              aria-hidden="true"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -61,10 +62,6 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
 }
 
 <style>
-  table-of-contents[open] summary svg {
-    transform: rotate(90deg);
-  }
-
   table-of-contents .toc-list {
     padding-left: 0 !important;
     margin-left: 0 !important;
