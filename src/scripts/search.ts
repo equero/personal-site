@@ -1,4 +1,5 @@
 import type { PagefindUI } from "@pagefind/default-ui";
+import { isBackdropClick, supportsClosedBy } from "@/utils/dialog";
 
 /**
  * Custom element that manages the site-wide full-text search modal powered by Pagefind.
@@ -11,6 +12,9 @@ import type { PagefindUI } from "@pagefind/default-ui";
  * Global `keydown` and `resize` listeners are registered in `connectedCallback` using
  * an `AbortController` signal so they are cleanly removed when the element disconnects.
  *
+ * The dialog closes on Esc (native `showModal()` behaviour) and on a backdrop click
+ * (`closedby="any"`, with a click fallback for browsers that lack it, such as Safari).
+ *
  * Pagefind's filter UI does not support accordion behaviour on mobile out of the box.
  * A `MutationObserver` watches for dynamic filter elements and retrofits click handlers
  * that toggle `open`/`active` classes, implementing a single-open accordion.
@@ -20,7 +24,6 @@ import type { PagefindUI } from "@pagefind/default-ui";
 export class SiteSearch extends HTMLElement {
   private closeBtn: HTMLButtonElement | null;
   private dialog: HTMLDialogElement | null;
-  private dialogFrame: HTMLDivElement | null;
   private openBtn: HTMLButtonElement | null;
   private controller: AbortController;
   private searchInitialized = false;
@@ -33,7 +36,6 @@ export class SiteSearch extends HTMLElement {
     this.openBtn = this.querySelector<HTMLButtonElement>("button[data-open-modal]");
     this.closeBtn = this.querySelector<HTMLButtonElement>("button[data-close-modal]");
     this.dialog = this.querySelector<HTMLDialogElement>("dialog");
-    this.dialogFrame = this.querySelector<HTMLDivElement>(".dialog-frame");
     this.controller = new AbortController();
 
     this.setupEventListeners();
@@ -50,8 +52,10 @@ export class SiteSearch extends HTMLElement {
     }
 
     if (this.dialog) {
+      this.dialog.addEventListener("click", this.onDialogClick);
+      // Runs however the dialog closes: button, Esc, backdrop, link or Ctrl+K.
       this.dialog.addEventListener("close", () => {
-        window.removeEventListener("click", this.onWindowClick);
+        this.pagefindUI?.clearSearch();
       });
     }
   }
@@ -209,7 +213,7 @@ export class SiteSearch extends HTMLElement {
   }
 
   // On first open, defers Pagefind initialisation to an idle callback to avoid blocking the main thread.
-  private openModal = (event?: MouseEvent): void => {
+  private openModal = (): void => {
     if (!this.dialog) return;
 
     this.dialog.showModal();
@@ -225,32 +229,28 @@ export class SiteSearch extends HTMLElement {
       const searchInput = this.dialog?.querySelector("input");
       searchInput?.focus();
     }, 100);
-
-    event?.stopPropagation();
-    window.addEventListener("click", this.onWindowClick, {
-      signal: this.controller.signal,
-    });
   };
 
   private closeModal = (): void => {
-    if (this.dialog) {
-      this.dialog.close();
-      if (this.pagefindUI) {
-        this.pagefindUI.clearSearch();
-      }
-    }
+    this.dialog?.close();
   };
 
-  private onWindowClick = (event: MouseEvent): void => {
+  private onDialogClick = (event: MouseEvent): void => {
     const target = event.target as Element;
-    const isLink = target && "href" in target;
 
-    if (isLink || (document.body.contains(target) && !this.dialogFrame?.contains(target))) {
+    // Following a search result closes the dialog.
+    if (target.closest("a[href]")) {
+      this.closeModal();
+      return;
+    }
+
+    // closedby="any" closes on a backdrop click natively; this is the fallback.
+    if (!supportsClosedBy && this.dialog && isBackdropClick(this.dialog, event)) {
       this.closeModal();
     }
   };
 
-  // Handles Ctrl+K / Cmd+K to toggle the modal and Escape to close it.
+  // Handles Ctrl+K / Cmd+K to toggle the modal. Esc is handled natively by showModal().
   private onWindowKeydown = (e: KeyboardEvent): void => {
     if (!this.dialog) return;
 
@@ -261,10 +261,6 @@ export class SiteSearch extends HTMLElement {
         this.openModal();
       }
       e.preventDefault();
-    }
-
-    if (e.key === "Escape" && this.dialog.open) {
-      this.closeModal();
     }
   };
 }

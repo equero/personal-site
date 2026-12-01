@@ -11,8 +11,13 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: true
 order: 1
-version: "1.8.3"
+version: "1.8.4"
 changelog:
+  - version: "1.8.4"
+    date: "2026-12-01T00:00:00.000Z"
+    changes:
+      - "Search and changelog dialogs close when clicking outside them, and no longer lock the page scroll"
+      - "Table of contents marks the current section for screen readers and tracks it without a scroll listener"
   - version: "1.8.3"
     date: "2026-11-30T00:00:00.000Z"
     changes:

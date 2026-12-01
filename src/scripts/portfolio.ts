@@ -1,3 +1,5 @@
+import { isBackdropClick, supportsClosedBy } from "@/utils/dialog";
+
 export class PortfolioPage extends HTMLElement {
   private cleanupFns: (() => void)[] = [];
 
@@ -12,7 +14,6 @@ export class PortfolioPage extends HTMLElement {
       cleanup();
     }
     this.cleanupFns = [];
-    document.documentElement.style.overflow = "";
   }
 
   private addListener(element: Element, event: string, handler: EventListener): void {
@@ -31,7 +32,6 @@ export class PortfolioPage extends HTMLElement {
         const dialog = document.getElementById(targetId);
         if (dialog instanceof HTMLDialogElement) {
           dialog.showModal();
-          document.documentElement.style.overflow = "hidden";
           this.updateScrollFade(dialog);
         }
       });
@@ -45,18 +45,17 @@ export class PortfolioPage extends HTMLElement {
         this.addListener(scrollArea, "scroll", () => this.updateScrollFade(dialog));
       }
 
-      this.addListener(dialog, "close", () => {
-        document.documentElement.style.overflow = "";
-      });
-
       const closeButton = dialog.querySelector(".changelog-close");
       if (closeButton) {
         this.addListener(closeButton, "click", () => dialog.close());
       }
 
-      this.addListener(dialog, "click", (event) => {
-        if (event.target === dialog) dialog.close();
-      });
+      // closedby="any" closes on a backdrop click natively; this is the fallback.
+      if (!supportsClosedBy) {
+        this.addListener(dialog, "click", (event) => {
+          if (isBackdropClick(dialog, event as MouseEvent)) dialog.close();
+        });
+      }
     }
   }
 
