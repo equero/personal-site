@@ -1,17 +1,18 @@
 /**
  * Custom element that implements an auto-highlighting table of contents.
  *
- * Tracks the user's scroll position and highlights the TOC link that corresponds
- * to the heading currently closest to the top of the viewport. Uses
- * `requestAnimationFrame` throttling to keep scroll handling performant.
- * Registers itself as the `<table-of-contents>` custom element.
+ * Highlights the TOC link for the heading currently closest to the top of the viewport,
+ * and marks it with `aria-current` so screen readers get the same state. An
+ * `IntersectionObserver` re-checks only when a heading crosses the 120 px line, instead
+ * of on every scroll frame. Registers itself as the `<table-of-contents>` custom element.
  */
+/** Distance in px from the top of the viewport where a heading becomes the active one. */
+const ACTIVE_LINE = 120;
+
 export class TableOfContents extends HTMLElement {
   private tocLinks: NodeListOf<HTMLAnchorElement> = {} as NodeListOf<HTMLAnchorElement>;
   private headings: NodeListOf<HTMLHeadingElement> = {} as NodeListOf<HTMLHeadingElement>;
-  /** Flag used to throttle scroll events via `requestAnimationFrame`. */
-  private ticking = false;
-  private boundScrollHandler = this.scrollHandler.bind(this);
+  private observer: IntersectionObserver | null = null;
   private boundLinkClick = this.handleLinkClick.bind(this);
 
   connectedCallback(): void {
@@ -29,7 +30,8 @@ export class TableOfContents extends HTMLElement {
   }
 
   disconnectedCallback(): void {
-    window.removeEventListener("scroll", this.boundScrollHandler);
+    this.observer?.disconnect();
+    this.observer = null;
     for (const link of Array.from(this.tocLinks)) {
       link.removeEventListener("click", this.boundLinkClick);
     }
@@ -40,7 +42,15 @@ export class TableOfContents extends HTMLElement {
       link.addEventListener("click", this.boundLinkClick);
     }
 
-    window.addEventListener("scroll", this.boundScrollHandler);
+    // The -120px top margin puts the line where a heading becomes active. Threshold 1 fires
+    // when a heading's top crosses that line, threshold 0 when its bottom does.
+    this.observer = new IntersectionObserver(() => this.updateTOC(), {
+      rootMargin: `-${ACTIVE_LINE}px 0px 0px 0px`,
+      threshold: [0, 1],
+    });
+    for (const heading of Array.from(this.headings)) {
+      this.observer.observe(heading);
+    }
   }
 
   // On mobile (viewport < 1024 px), collapses the parent `<details>` 300 ms after a link click
@@ -58,7 +68,7 @@ export class TableOfContents extends HTMLElement {
    * Determines the currently "active" heading and updates TOC link styles accordingly.
    *
    * Two-pass algorithm:
-   * 1. Find the last heading whose top edge is at or above the 120 px threshold (closest to it).
+   * 1. Find the last heading whose top edge is at or above the {@link ACTIVE_LINE} (closest to it).
    * 2. If no heading has crossed the threshold (page top), fall back to the first heading with a positive `top`.
    */
   updateTOC(): void {
@@ -67,9 +77,9 @@ export class TableOfContents extends HTMLElement {
 
     for (const heading of Array.from(this.headings)) {
       const rect = heading.getBoundingClientRect();
-      const distance = Math.abs(rect.top - 120);
+      const distance = Math.abs(rect.top - ACTIVE_LINE);
 
-      if (rect.top <= 120 && distance < closestDistance) {
+      if (rect.top <= ACTIVE_LINE && distance < closestDistance) {
         closestDistance = distance;
         current = heading.id;
       }
@@ -85,22 +95,13 @@ export class TableOfContents extends HTMLElement {
     }
 
     for (const link of Array.from(this.tocLinks)) {
-      if (link.getAttribute("href") === `#${current}`) {
-        link.classList.add("active");
+      const isActive = link.getAttribute("href") === `#${current}`;
+      link.classList.toggle("active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "true");
       } else {
-        link.classList.remove("active");
+        link.removeAttribute("aria-current");
       }
-    }
-  }
-
-  // Throttles scroll events with `requestAnimationFrame` to avoid redundant updates.
-  private scrollHandler(): void {
-    if (!this.ticking) {
-      requestAnimationFrame(() => {
-        this.updateTOC();
-        this.ticking = false;
-      });
-      this.ticking = true;
     }
   }
 }
