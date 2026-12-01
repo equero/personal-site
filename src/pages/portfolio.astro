@@ -165,8 +165,9 @@ const statusBadges = {
             {project.changelog && project.changelog.length > 0 && (
               <dialog
                 id={`changelog-${index}`}
-                class="changelog-dialog m-auto w-[calc(100%-2rem)] max-w-xl max-h-[80dvh] p-0 open:flex flex-col overflow-hidden rounded border border-gray-200 dark:border-gray-700 bg-[rgb(var(--bg))] text-[rgb(var(--foreground))] backdrop:bg-black/50"
+                class="changelog-dialog m-auto w-[calc(100%-2rem)] max-w-xl max-h-[80dvh] p-0 open:flex flex-col overflow-hidden overscroll-contain rounded border border-gray-200 dark:border-gray-700 bg-[rgb(var(--bg))] text-[rgb(var(--foreground))] backdrop:bg-black/50 backdrop:overflow-hidden backdrop:overscroll-contain"
                 aria-labelledby={`changelog-${index}-title`}
+                closedby="any"
               >
                 <div class="flex items-center justify-between gap-4 p-5 pb-3">
                   <h3
