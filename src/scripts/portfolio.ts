@@ -5,8 +5,7 @@ export class PortfolioPage extends HTMLElement {
 
   connectedCallback(): void {
     this.setupChangelogDialogs();
-    this.setupSeeMoreButtons();
-    this.setupSeeLessButtons();
+    this.setupSeeMore();
   }
 
   disconnectedCallback(): void {
@@ -74,51 +73,11 @@ export class PortfolioPage extends HTMLElement {
     if (dialog) this.updateScrollFade(dialog);
   }
 
-  private setupSeeMoreButtons(): void {
-    const seeMoreButtons = this.querySelectorAll(".see-more-btn");
-
-    for (const button of Array.from(seeMoreButtons)) {
-      this.addListener(button, "click", () => {
-        const targetId = button.getAttribute("data-target");
-        if (!targetId) return;
-
-        const extraEntries = document.querySelectorAll(
-          `.changelog-extra[data-changelog-group="${targetId}"]`,
-        );
-        const seeLessBtn = button.parentElement?.querySelector(".see-less-btn");
-
-        for (const entry of Array.from(extraEntries)) {
-          entry.classList.remove("hidden");
-        }
-
-        button.classList.add("hidden");
-        seeLessBtn?.classList.remove("hidden");
-        this.refreshFadeFor(button);
-      });
-    }
-  }
-
-  private setupSeeLessButtons(): void {
-    const seeLessButtons = this.querySelectorAll(".see-less-btn");
-
-    for (const button of Array.from(seeLessButtons)) {
-      this.addListener(button, "click", () => {
-        const targetId = button.getAttribute("data-target");
-        if (!targetId) return;
-
-        const extraEntries = document.querySelectorAll(
-          `.changelog-extra[data-changelog-group="${targetId}"]`,
-        );
-        const seeMoreBtn = button.parentElement?.querySelector(".see-more-btn");
-
-        for (const entry of Array.from(extraEntries)) {
-          entry.classList.add("hidden");
-        }
-
-        button.classList.add("hidden");
-        seeMoreBtn?.classList.remove("hidden");
-        this.refreshFadeFor(button);
-      });
+  // The page height changes when a "See more" <details> opens or closes. The toggle
+  // event does not bubble, so listen on each one.
+  private setupSeeMore(): void {
+    for (const details of Array.from(this.querySelectorAll(".changelog-more"))) {
+      this.addListener(details, "toggle", () => this.refreshFadeFor(details));
     }
   }
 }
