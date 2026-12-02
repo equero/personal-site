@@ -259,15 +259,9 @@ class PaginationComponent {
     }
   }
 
+  // The gap above the list comes from the wrapper's scroll-margin-top (pagination.astro).
   private scrollToTop(): void {
-    const headerOffset = 100;
-    const elementPosition = this.wrapper.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.scrollY - headerOffset;
-
-    window.scrollTo({
-      top: offsetPosition,
-      behavior: "smooth",
-    });
+    this.wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 

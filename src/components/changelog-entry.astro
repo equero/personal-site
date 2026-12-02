@@ -1,0 +1,32 @@
+---
+import { siteConfig } from "@/site.config";
+import type { ChangelogEntry } from "@/types";
+
+interface Props {
+  entry: ChangelogEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<div class="changelog-entry py-3 first:pt-0 last:pb-0">
+  <div class="flex items-baseline gap-2 mb-1">
+    <span
+      class="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+    >
+      v{entry.version}
+    </span>
+    <span class="text-xs text-gray-500 dark:text-gray-400">
+      {
+        new Date(entry.date).toLocaleDateString(siteConfig.locale, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        })
+      }
+    </span>
+  </div>
+  <ul class="list-disc list-outside pl-4 text-xs text-gray-600 dark:text-gray-400 space-y-1">
+    {entry.changes.map((change) => <li>{change}</li>)}
+  </ul>
+</div>

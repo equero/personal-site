@@ -14,33 +14,26 @@ import ArrowUpIcon from "@/icons/arrow-up.svg";
 
 <script>
   const button = document.getElementById("scroll-to-top");
+  const HIDDEN = ["opacity-0", "invisible", "translate-y-4", "pointer-events-none"];
+  const SHOWN = ["opacity-100", "visible", "translate-y-0"];
 
-  const handleScroll = () => {
-    if (window.scrollY > 300) {
-      button?.classList.remove(
-        "opacity-0",
-        "invisible",
-        "translate-y-4",
-        "pointer-events-none"
-      );
-      button?.classList.add("opacity-100", "visible", "translate-y-0");
-    } else {
-      button?.classList.add(
-        "opacity-0",
-        "invisible",
-        "translate-y-4",
-        "pointer-events-none"
-      );
-      button?.classList.remove("opacity-100", "visible", "translate-y-0");
-    }
-  };
+  if (button) {
+    // A 1px sentinel 300px down the page: the button shows once it scrolls out of view.
+    // This replaces a scroll listener that ran on every scroll event.
+    const sentinel = document.createElement("div");
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.style.cssText =
+      "position:absolute;top:300px;left:0;width:1px;height:1px;pointer-events:none";
+    document.body.prepend(sentinel);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+    new IntersectionObserver(([entry]) => {
+      const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      button.classList.remove(...(show ? HIDDEN : SHOWN));
+      button.classList.add(...(show ? SHOWN : HIDDEN));
+    }).observe(sentinel);
 
-  window.addEventListener("scroll", handleScroll);
-  button?.addEventListener("click", scrollToTop);
-
-  handleScroll();
+    button.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 </script>

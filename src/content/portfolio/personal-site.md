@@ -11,8 +11,13 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: true
 order: 1
-version: "1.8.4"
+version: "1.8.5"
 changelog:
+  - version: "1.8.5"
+    date: "2026-12-02T00:00:00.000Z"
+    changes:
+      - "Older versions in project changelogs can now be found with find in page"
+      - "Scroll-to-top button and pagination scrolling no longer track every scroll event"
   - version: "1.8.4"
     date: "2026-12-01T00:00:00.000Z"
     changes:
