@@ -101,7 +101,9 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 3);
   }
 
   table-of-contents a {
-    transition: all 0.3s ease;
+    transition-property: color, background-color, transform;
+    transition-duration: 0.3s;
+    transition-timing-function: ease;
   }
 
   table-of-contents a.active {
