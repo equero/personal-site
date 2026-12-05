@@ -11,7 +11,15 @@ const {
 } = Astro.props;
 
 const finalSearchPlaceholder = searchPlaceholder || `Search ${itemLabel}...`;
+
+// Before the script runs, show only the first page so the full list doesn't flash.
+// Without JS (scripting: none) every item stays visible.
+const scope = `[data-items-per-page="${itemsPerPage}"]:not([data-ready])`;
+const overflow = `:nth-child(n + ${itemsPerPage + 1})`;
+const preJsCss = `@media (scripting: enabled) { ${scope} > ${overflow}, ${scope} > :is(ul, ol, .grid):first-child > ${overflow} { display: none; } }`;
 ---
+
+<style is:inline set:html={preJsCss}></style>
 
 <div class="pagination-wrapper scroll-mt-[100px]" data-pagination-wrapper>
   {
@@ -32,7 +40,6 @@ const finalSearchPlaceholder = searchPlaceholder || `Search ${itemLabel}...`;
     data-pagination-items
     data-items-per-page={itemsPerPage}
     data-item-label={itemLabel}
-    class="opacity-0 transition-opacity duration-300"
   >
     <slot />
   </div>

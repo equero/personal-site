@@ -57,14 +57,9 @@ class PaginationComponent {
 
     this.filteredItems = [...this.allItems];
 
-    if (this.allItems.length === 0) {
-      this.itemsContainer.classList.remove("opacity-0");
-      return;
-    }
-
     if (this.allItems.length <= this.itemsPerPage) {
       this.hidePagination();
-      this.showAllItems();
+      this.markReady();
       return;
     }
 
@@ -74,23 +69,18 @@ class PaginationComponent {
 
     this.setupPaginationListeners();
     this.renderPage(1);
+    this.markReady();
   }
 
-  private showAllItems(): void {
-    for (const item of this.allItems) {
-      item.classList.remove("hidden");
-      item.classList.add("animate-fade-in");
-    }
-    this.itemsContainer.classList.remove("opacity-0");
-    this.itemsContainer.classList.add("animate-fade-in");
+  // Lifts the pre-JS CSS in pagination.astro that keeps items past the first page hidden.
+  private markReady(): void {
+    this.itemsContainer.setAttribute("data-ready", "");
   }
 
   private hidePagination(): void {
     if (this.paginationFooter) {
       this.paginationFooter.style.display = "none";
     }
-    this.itemsContainer.classList.remove("opacity-0");
-    this.itemsContainer.classList.add("animate-fade-in");
   }
 
   private setupSearch(): void {
@@ -146,17 +136,15 @@ class PaginationComponent {
       item.classList.remove("animate-fade-in");
     }
 
+    // The first page is already on screen before JS runs, so it doesn't fade in.
     this.filteredItems.forEach((item, index) => {
       if (index >= pagination.startIndex && index < pagination.endIndex) {
         item.classList.remove("hidden");
-        item.classList.add("animate-fade-in");
+        if (!this.isInitialRender) {
+          item.classList.add("animate-fade-in");
+        }
       }
     });
-
-    if (this.itemsContainer.classList.contains("opacity-0")) {
-      this.itemsContainer.classList.remove("opacity-0");
-      this.itemsContainer.classList.add("animate-fade-in");
-    }
 
     if (this.paginationFooter?.classList.contains("opacity-0")) {
       this.paginationFooter.classList.remove("opacity-0");
