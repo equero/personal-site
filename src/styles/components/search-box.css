@@ -56,7 +56,7 @@ site-search {
 }
 
 #personal__search .pagefind-ui__search-clear {
-  @apply w-12 p-0 bg-transparent overflow-hidden border-gray-600 transition-all duration-200;
+  @apply w-12 p-0 bg-transparent overflow-hidden border-gray-600 transition-colors duration-200;
 }
 
 #personal__search .pagefind-ui__search-clear:focus {
@@ -64,7 +64,7 @@ site-search {
 }
 
 #personal__search .pagefind-ui__search-clear::before {
-  @apply bg-green-400 block w-full h-full transition-all duration-200;
+  @apply bg-green-400 block w-full h-full transition-colors duration-200;
   content: "";
   -webkit-mask: url("@/icons/close.svg") center / 60% no-repeat;
   mask: url("@/icons/close.svg") center / 60% no-repeat;
