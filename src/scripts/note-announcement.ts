@@ -33,33 +33,29 @@ export class NoteAnnouncement extends HTMLElement {
     this.readMoreLink?.addEventListener("click", this.handleReadMoreClick.bind(this));
   }
 
-  // Dismisses the banner before navigating, waiting 300 ms for the slide-out transition to finish.
-  private handleReadMoreClick(event: Event): void {
-    event.preventDefault();
-
-    const href = this.readMoreLink?.href;
-    if (!href) return;
-
-    this.handleClose();
-
-    setTimeout(() => {
-      window.location.href = href;
-    }, 300);
+  // Remembers the dismissal and lets the link navigate right away: the page
+  // view transition already animates the change, so there's nothing to wait for.
+  private handleReadMoreClick(): void {
+    this.rememberClosed();
   }
 
-  handleClose(): void {
-    if (!this.announcement) return;
-    const noteSlug = this.announcement.getAttribute("data-note-slug");
+  async handleClose(): Promise<void> {
+    const announcement = this.announcement;
+    if (!announcement) return;
 
-    this.announcement.style.transform = "translateX(100%)";
-    this.announcement.style.opacity = "0";
+    this.rememberClosed();
+    announcement.style.transform = "translateX(100%)";
+    announcement.style.opacity = "0";
 
-    setTimeout(() => {
-      if (this.announcement && noteSlug) {
-        this.announcement.style.display = "none";
-        localStorage.setItem(this.storageKey, noteSlug);
-      }
-    }, 300);
+    // Wait for the slide-out transition itself instead of guessing its length.
+    // With no transition running (e.g. reduced motion) this resolves at once.
+    await Promise.allSettled(announcement.getAnimations().map((animation) => animation.finished));
+    announcement.style.display = "none";
+  }
+
+  private rememberClosed(): void {
+    const noteSlug = this.announcement?.getAttribute("data-note-slug");
+    if (noteSlug) localStorage.setItem(this.storageKey, noteSlug);
   }
 }
 
