@@ -59,6 +59,8 @@ export class PortfolioPage extends HTMLElement {
   }
 
   private updateScrollFade(dialog: HTMLDialogElement): void {
+    // CSS draws the fade with a scroll-driven animation (see global.css).
+    if (CSS.supports("animation-timeline: scroll()")) return;
     const scrollArea = dialog.querySelector(".changelog-scroll");
     const fade = dialog.querySelector(".changelog-fade");
     if (!scrollArea || !fade) return;
