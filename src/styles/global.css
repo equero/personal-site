@@ -177,3 +177,39 @@
     text-decoration-color: rgb(var(--primary-hovered));
   }
 }
+
+/*
+ * Changelog dialogs: fade the bottom of the list while there is more to read.
+ * A scroll-driven animation shrinks the mask as the list reaches its end, so no
+ * scroll listener is needed. A list that doesn't scroll has no active timeline,
+ * so the fade stays at its initial 0px. Browsers without scroll-driven
+ * animations keep the JS overlay instead (see src/scripts/portfolio.ts).
+ */
+@property --changelog-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes changelog-fade {
+  from,
+  90% {
+    --changelog-fade: 6rem;
+  }
+
+  to {
+    --changelog-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .changelog-scroll {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--changelog-fade)), transparent);
+    animation: changelog-fade linear both;
+    animation-timeline: scroll(self block);
+  }
+
+  .changelog-fade {
+    display: none;
+  }
+}
