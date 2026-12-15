@@ -10,8 +10,16 @@ licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: false
 status: "wip"
 order: 7
-version: "0.1.3"
+version: "0.1.5"
 changelog:
+  - version: "0.1.5"
+    date: "2026-12-10T00:00:00.000Z"
+    changes:
+      - "The search toggles have names screen readers can read, and announce whether they are on"
+  - version: "0.1.4"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "The log area shows a visible focus outline"
   - version: "0.1.3"
     date: "2026-11-25T00:00:00.000Z"
     changes:

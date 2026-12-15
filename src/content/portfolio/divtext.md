@@ -10,8 +10,20 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: false
 order: 4
-version: "1.3.1"
+version: "1.3.3"
 changelog:
+  - version: "1.3.3"
+    date: "2026-12-10T00:00:00.000Z"
+    changes:
+      - "Screen readers now announce which export options are selected"
+  - version: "1.3.2"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "The prompt box grows with its text using CSS field-sizing, with the old script kept for browsers without it"
+      - "The intro collapses with a smooth animation where the browser supports interpolate-size"
+      - "Tool selects and the size input show a visible focus outline"
+      - "The page uses the dynamic viewport height, so mobile address bars no longer cut it off"
+      - "Window ids are built with crypto.randomUUID"
   - version: "1.3.1"
     date: "2026-11-25T00:00:00.000Z"
     changes:

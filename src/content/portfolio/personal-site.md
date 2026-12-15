@@ -11,8 +11,26 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: true
 order: 1
-version: "1.8.5"
+version: "1.8.8"
 changelog:
+  - version: "1.8.8"
+    date: "2026-12-15T00:00:00.000Z"
+    changes:
+      - "Published a practical guide to CSS scroll-driven animations, with live demos"
+      - "The mobile menu is now a native popover: Esc and a tap outside close it, and screen readers know when it is open"
+      - "Portfolio changelogs updated for DivText, Dotfiles, Git Wayback, KickCaps and Springtail"
+  - version: "1.8.7"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "The bottom of project changelogs fades out with a scroll-driven animation while there is more to read"
+      - "The note banner waits for its own transition to finish instead of a fixed timer"
+  - version: "1.8.6"
+    date: "2026-12-05T00:00:00.000Z"
+    changes:
+      - "Pages cross-fade into each other with view transitions"
+      - "Paginated lists show up before JavaScript runs, and every item shows with JavaScript off"
+      - "Animations only transition the properties that change"
+      - "Published a blog post on the rush to rewrite everything in Rust"
   - version: "1.8.5"
     date: "2026-12-02T00:00:00.000Z"
     changes:

@@ -12,8 +12,13 @@ licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: false
 status: "wip"
 order: 2
-version: "0.10.0"
+version: "0.10.1"
 changelog:
+  - version: "0.10.1"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "Dates are formatted in UTC, so the server-rendered page and the browser always show the same date"
+      - "Stricter type checks on array and object reads, with the API utilities fixed to handle missing values"
   - version: "0.10.0"
     date: "2026-11-25T00:00:00.000Z"
     changes:
