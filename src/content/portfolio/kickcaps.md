@@ -10,8 +10,12 @@ demo: "https://www.kickcaps.com"
 featured: false
 status: "wip"
 order: 6
-version: "0.3.30"
+version: "0.3.31"
 changelog:
+  - version: "0.3.31"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "The page uses the dynamic viewport height, so mobile address bars no longer cut it off"
   - version: "0.3.30"
     date: "2026-11-25T00:00:00.000Z"
     changes:

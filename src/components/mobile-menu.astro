@@ -8,20 +8,18 @@ const isActive = (path: string) => isActivePath(url.pathname, path);
 ---
 
 <mobile-menu class="sm:hidden">
+  <!-- popovertarget opens and closes the menu and keeps aria-expanded in sync. -->
   <button
     class="flex w-9 h-9 ml-2 rounded-md hover:text-green-400 transition-colors duration-200 items-center justify-center"
     type="button"
     aria-label="Toggle mobile menu"
-    aria-expanded="false"
+    popovertarget="mobile-nav"
   >
     <SideMenuIcon />
   </button>
 
-  <nav
-    class="absolute left-0 w-full backdrop-blur-xl z-50 opacity-0 invisible transition-[opacity,visibility] duration-300 ease-in-out"
-    aria-label="Mobile menu"
-    style="top: var(--header-height, 0px);"
-  >
+  <!-- popover="auto": Esc and a click outside close it, and it renders in the top layer. -->
+  <nav id="mobile-nav" class="mobile-nav backdrop-blur-xl" aria-label="Mobile menu" popover>
     <div class="py-4 px-4 text-right">
       {
         menuLinks.map((link) => (
@@ -47,6 +45,42 @@ const isActive = (path: string) => isActivePath(url.pathname, path);
     </div>
   </nav>
 </mobile-menu>
+
+<style>
+  /* Undo the UA popover box (centered, bordered, Canvas colors) and sit
+     full-width under the header. --menu-top is set by the script on open. */
+  .mobile-nav {
+    inset: var(--menu-top, 0px) 0 auto 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0;
+    /* display and overlay keep the menu in the top layer while it fades out. */
+    transition-property: opacity, display, overlay;
+    transition-duration: 300ms;
+    transition-timing-function: ease-in-out;
+    /* Separate from the shorthand so older browsers keep the opacity fade. */
+    transition-behavior: allow-discrete;
+  }
+
+  .mobile-nav:popover-open {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-nav {
+      transition-duration: 100ms;
+    }
+  }
+</style>
 
 <script>
   import("@/scripts/mobile-menu");

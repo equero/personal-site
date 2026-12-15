@@ -9,8 +9,13 @@ license: "GPL-3.0"
 licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html"
 featured: false
 order: 3
-version: "0.5.0"
+version: "0.5.1"
 changelog:
+  - version: "0.5.1"
+    date: "2026-12-09T00:00:00.000Z"
+    changes:
+      - "The site follows the system light or dark theme, and the theme toggle tells screen readers its state"
+      - "The page and the file tree use dynamic viewport units, so mobile address bars no longer cut them off"
   - version: "0.5.0"
     date: "2026-11-25T00:00:00.000Z"
     changes:
