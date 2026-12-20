@@ -1,6 +1,6 @@
 {
   "name": "@equerodev/personal-site",
-  "version": "1.8.8",
+  "version": "1.8.9",
   "description": "My digital portfolio built with Astro and Tailwind CSS, highlighting my development expertise and professional journey.",
   "author": {
     "name": "Enrique Quero",
@@ -47,7 +47,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "astro-icon": "^1.1.5",
     "satori": "^0.63.2",
     "sharp": "^0.35.5",
